@@ -1,5 +1,6 @@
 # The Common Room
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Android TV 9+](https://img.shields.io/badge/Android%20TV-9%2B-3ddc84.svg?logo=android&logoColor=white)](#install)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7f52ff.svg?logo=kotlin&logoColor=white)](#how-it-is-built)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a-coffee-ffdd00.svg?logo=buy-me-a-coffee&logoColor=black)](https://www.paypal.com/ncp/payment/W8SPJFJ24J2TN)
@@ -113,3 +114,7 @@ If it makes your living room nicer, you can buy me a coffee ☕
 The artwork was generated with Google Gemini. Fonts, sounds and online services are listed in [CREDITS.md](docs/CREDITS.md).
 
 This is an unofficial fan project. It is not made, endorsed or supported by J.K. Rowling, Warner Bros. or anyone else who owns rights in Harry Potter.
+
+## License
+
+The code is under the [MIT License](LICENSE). The fonts and sounds keep their own licences, listed in [CREDITS.md](docs/CREDITS.md).
