@@ -15,3 +15,7 @@ keystore.properties
 
 # original images, kept on this computer only
 /artwork/
+
+# private keys
+.env
+.env.*
