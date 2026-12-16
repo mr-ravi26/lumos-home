@@ -1,0 +1,17 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+.DS_Store
+# signing material must never be committed
+*.jks
+*.keystore
+keystore.properties
+
+/dist/
+*.apk
+
+# original images, kept on this computer only
+/artwork/

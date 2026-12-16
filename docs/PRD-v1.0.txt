@@ -1,0 +1,748 @@
+THE COMMON ROOM
+Family Ambient TV Launcher
+PRODUCT REQUIREMENTS DOCUMENT
+ 
+A television experience designed around art, family, music and a little magic.
+Document version
+1.0
+Status
+Working PRD for implementation
+Date
+16 December 2026
+Platform
+Android TV / Google TV; native Android
+PRODUCT PROMISE
+When nobody is watching, the TV becomes part of the home. When someone picks up the remote, the home responds.
+This document describes a private, family-use application. It is not a commercial launcher specification and contains no advertising, sponsored placements or monetization requirements.
+
+1. Executive summary
+The Common Room is a private Android TV / Google TV launcher and ambient home environment for one family. It replaces a busy, recommendation-heavy TV home screen with a calm, premium, personalised space that can behave as a digital art frame, family photo gallery, ambient music player and entertainment launcher.
+The visual direction is premium dark-academia and magical-school atmosphere: warm candlelight, antique gold, deep burgundy, midnight ink, elegant serif display typography and original fantasy-inspired artwork. The Harry Potter-inspired direction is expressed through an optional family spellbook and wand-like remote interactions. Family names, house identity, artwork, labels and spell mappings are configurable.
+The application is native Android, local-first and designed for remote-control use. It will not contain ads, sponsored recommendations, behavioural tracking, forced login or a mandatory cloud backend. Optional online services are limited to features that need them, such as weather and permitted music sources.
+2. Product vision, goals and principles
+2.1 Vision
+Create a television environment that feels like a beautiful room in the family home rather than a storefront. It should be visually rewarding while idle and instantly useful when someone interacts with the remote.
+2.2 Product goals
+Make the idle TV a beautiful art and family-memory display.
+Create an elegant Common Room home screen with family identity, time, weather, subtle music controls and a small set of favourite apps.
+Provide a full-screen Art Mode with almost no interface chrome.
+Provide a reliable local music player and pluggable, permitted online audio sources.
+Make remote navigation feel tactile and magical without compromising speed or usability.
+Give the family control over scenes, routines, photos, music, widgets, app shortcuts and remote mappings.
+Keep the application responsive and resource-efficient on the actual target TV.
+Keep personal data on the TV by default and avoid unnecessary permissions and network activity.
+2.3 Non-negotiable principles
+Principle
+Requirement
+No advertising
+No ad SDKs, ad placements, sponsored content, upsell screens or promotional feeds.
+Artwork first
+In Art Mode, photography or artwork is the primary content. Widgets must not compete with it.
+Local-first
+Family identity, preferences, local artwork references and playlists work without an account.
+Remote-first
+Every primary action is reachable with the TV remote and has a clear focus state.
+Quiet by default
+No unexpected sounds, alerts, animations or automatic changes that disrupt a viewing session.
+User control
+Every automatic routine, music behaviour and overlay can be changed or disabled.
+Respect the TV
+Do not fight system power management, audio focus, screensaver rules or reserved remote keys.
+
+2.4 Non-goals
+Building or modifying the Android TV operating system.
+Rooting the TV, replacing firmware or disabling protected system packages.
+Killing other apps, clearing their private caches or claiming to accelerate the whole TV OS.
+Replacing Netflix, YouTube, Prime Video or other streaming applications.
+Scraping online services, extracting protected streams or bypassing subscriptions or DRM.
+Collecting analytics or synchronising family photos to a developer-controlled cloud.
+Distributing copyrighted film stills, official franchise logos, character artwork or soundtracks as bundled assets.
+3. Users and household scenarios
+The product is designed for a small household with adults, children and occasional guests. Family members can have names, avatars and preferences, but the launcher must remain usable without selecting a profile every time.
+User context
+Primary needs
+Adult / household owner
+Set the family identity, choose artwork, manage music, configure apps, routines, permissions and device preferences.
+Other adult
+Use preferred apps and ambience, view reminders and family photos, change music and access common settings.
+Child
+Use a welcoming visual mode, approved app shortcuts, family photos and child-appropriate playlists.
+Guest
+Use a simple, limited home view without seeing private settings or changing the family configuration.
+
+3.1 Core scenarios
+The TV is idle: it displays a family-selected scene or photograph, with optional discreet time and date.
+A family member presses Home: the Common Room appears with the current ambience, family greeting, small dashboard and favourite apps.
+A family member opens a video app: the launcher gets out of the way and ambient music yields to competing playback according to audio-focus behaviour and user settings.
+A family member returns to Home: the previous scene is restored and ambient music resumes only if the configured routine allows it.
+A child uses the remote: the interface remains navigable with the D-pad, larger focus targets and the configured child profile.
+The household wants quiet: Nox / Art Mode hides the dashboard and stops or mutes ambient audio.
+The household wants a special atmosphere: a routine changes the scene, music and widget visibility together.
+4. Experience model and navigation
+The interface is organised around modes, not a permanent grid of widgets. The artwork remains the visual centre. Secondary controls appear only when requested.
+Mode / surface
+Purpose
+Visible content
+Art Mode
+Digital art frame
+Full-screen artwork or family photo; optional discreet clock/date; no app dock or persistent dashboard.
+Common Room
+Default launcher home
+Family identity and greeting, clock/date, optional weather, compact Now Playing area, favourite app dock and a hidden/reveal navigation rail.
+Spellbook
+Action overlay
+Configurable magical shortcuts for apps, music, gallery, routines, Art Mode and settings.
+App Gallery
+Application access
+Installed and launchable TV apps, favourites, categories and user ordering.
+Family Gallery
+Memory browsing
+Albums, individual collections, favourites, slideshow, captions and date information.
+Music Room
+Full audio experience
+Playlist library, current track, artwork, queue, playback controls and soundscapes.
+Alohomora / Settings
+Configuration
+Appearance, family, gallery, sound, remote, routines, dashboard, display, privacy and diagnostics.
+Custom screensaver
+System idle experience
+A low-motion artwork or family-photo presentation, where the TV exposes and permits a third-party DreamService.
+
+4.1 Common Room layout rules
+Top edge: clock/date on one side and optional weather on the other; both are individually hideable.
+Centre: scene artwork and family identity. Greeting text must be configurable and must not cover important subjects in the image.
+Lower area: compact Now Playing information when audio is active; hide it when paused or disabled.
+Bottom edge: a small dock of approximately five to seven favourite apps; the exact count adapts to screen size.
+Secondary navigation: reveal on remote interaction or a configured shortcut; do not keep a large permanent sidebar.
+No banners, recommendation carousels, news feeds, autoplay video previews or promotional content.
+4.2 Art Mode layout rules
+Use the entire display for one selected artwork or photograph.
+Allow clock/date overlay to be Off, Minimal or On.
+Support fit, fill/crop and blurred-fill treatment for portrait images.
+Avoid bright static UI elements and prolonged fixed overlays on OLED displays.
+A remote key or spell exits Art Mode predictably and returns to the last appropriate home state.
+5. Functional requirements
+Priority meanings: Required = part of the complete intended experience; Optional = user-configurable and safe to disable; Conditional = dependent on the TV firmware, permission, API, provider or external service.
+5.1 Family identity and profiles
+ID
+Requirement
+Priority
+Acceptance criteria
+FAM-01
+Configure family / house name, welcome line and optional crest.
+Required
+Changes save locally and are reflected consistently across supported screens.
+FAM-02
+Create editable family-member entries with display name, avatar/photo and optional role label.
+Required
+No names are hard-coded; entries can be added, edited, reordered and removed.
+FAM-03
+Support Adult, Child and Guest presentation preferences.
+Required
+A profile can change theme, app favourites and music preferences without requiring an online account.
+FAM-04
+Provide a PIN gate for protected settings and profile administration.
+Required
+PIN is stored securely using platform-supported local protection; it is not displayed in plain text.
+FAM-05
+Allow family greeting rules by time of day and special occasion.
+Optional
+Greeting can be disabled or edited; no greeting is forced over full-screen photographs.
+
+5.2 Themes, scenes and ambience
+ID
+Requirement
+Priority
+Acceptance criteria
+AMB-01
+Provide themed scene collections: Common Room, Castle Grounds, Astronomy Tower, Library, Enchanted Forest, Sacred Sanctuary and Family Gallery.
+Required
+Each scene has artwork, palette, typography and optional ambience settings.
+AMB-02
+Allow scene combinations to be customised.
+Required
+User can pair any permitted artwork with any playlist or silence; scene and sound are not hard-linked.
+AMB-03
+Support time-based routines and manual scene selection.
+Required
+Manual selection can override a schedule until the next configured change or a user-selected reset.
+AMB-04
+Support smooth fades and crossfades between artwork.
+Required
+Transitions are interruptible, remote-responsive and disabled or reduced in reduced-motion mode.
+AMB-05
+Support local/offline artwork and cached thumbnails.
+Required
+Previously selected local assets remain usable offline while their file permissions remain valid.
+AMB-06
+Provide optional ambient effects such as firelight, stars or subtle particles.
+Optional
+Effects are restrained, GPU/CPU-conscious and individually disableable.
+AMB-07
+Provide a curated original artwork library.
+Required
+Bundled assets are original, user-created or appropriately licensed; no unlicensed film stills or logos.
+AMB-08
+Support brightness-aware scene variants and OLED-safe movement/rotation settings.
+Optional
+User can enable dark scenes, image rotation and low-motion protection; app does not claim to control TV panel brightness unless supported.
+
+5.3 Gallery and family memories
+ID
+Requirement
+Priority
+Acceptance criteria
+GAL-01
+Let the user select individual photographs or folders using Android file/document pickers.
+Required
+Access is user-granted; persisted URI permission is stored where available.
+GAL-02
+Organise photographs into family albums and favourites.
+Required
+Albums and ordering persist locally; originals are not modified.
+GAL-03
+Support slideshow modes: chronological, shuffle, favourites and selected album.
+Required
+User can configure duration, transition and whether captions/date are shown.
+GAL-04
+Display portrait photographs without awkward cropping.
+Required
+Fit, fill and blurred-background treatments are available.
+GAL-05
+Provide Memory of the Day using locally available date metadata.
+Optional
+Feature can be disabled; no photo is uploaded to calculate memories.
+GAL-06
+Handle missing, moved or revoked photo permissions gracefully.
+Required
+Show a clear repair action rather than a broken-image placeholder.
+GAL-07
+Support large collections through incremental indexing and thumbnail caching.
+Required
+Opening the launcher does not decode the whole library or block navigation.
+
+5.4 Music and sound
+ID
+Requirement
+Priority
+Acceptance criteria
+MUS-01
+Play local audio selected from user-granted storage locations.
+Required
+Supports common device audio formats through Media3 decoders; unsupported files show a useful message.
+MUS-02
+Manage playlists, queue, shuffle, repeat, favourites and recently played.
+Required
+Playlist and queue state persist locally where appropriate.
+MUS-03
+Provide a compact Now Playing area and a full Music Room.
+Required
+Both use the same playback session and state.
+MUS-04
+Run background audio through Media3 MediaSessionService.
+Required
+Playback can continue when the launcher Activity is not visible, subject to OS policy and audio focus.
+MUS-05
+Support online music providers through explicit provider adapters.
+Conditional
+Only documented APIs, permitted streams or user-authorised sources are used; no scraping, DRM circumvention or stream extraction.
+MUS-06
+Allow automatic ambient playback when the Common Room becomes active.
+Optional
+Disabled or explicitly configured during setup; uses a selected playlist, volume cap and schedule.
+MUS-07
+Handle audio focus loss, interruptions and competing playback.
+Required
+Pause, duck or resume according to Android audio-focus callbacks and user preference.
+MUS-08
+Pause/fade ambient sound when another media app takes audio focus.
+Required
+Works when the other app requests audio focus; no promise of detecting every foreground app.
+MUS-09
+Stop ambient playback for Nox, explicit silence and supported standby/stop lifecycle events.
+Required
+User can always stop playback immediately; TV firmware may limit detection of power/standby state.
+MUS-10
+Provide independent ambient volume and fade settings.
+Required
+The app never changes system volume unexpectedly; app-level volume affects its own playback only.
+MUS-11
+Show necessary system media/foreground-service notification only while required.
+Required
+Notification is playback-related, not promotional; behaviour follows Android requirements and user controls where available.
+
+5.5 Launcher and applications
+ID
+Requirement
+Priority
+Acceptance criteria
+APP-01
+Expose a TV app entry point using MAIN + LEANBACK_LAUNCHER and a Home-capable activity using MAIN + HOME + DEFAULT where the device supports default-home selection.
+Required
+Installer can select the app as Home on the reference TV; failure is documented by model/firmware.
+APP-02
+Discover installed applications that are visible and launchable by the app.
+Required
+No assumption that every package is queryable; visibility is handled through manifest queries and platform rules.
+APP-03
+Support favourites, ordering, categories and hidden shortcuts.
+Required
+Changes persist and are reflected without restarting the launcher.
+APP-04
+Launch selected apps using their supported launch intents.
+Required
+If an app is not launchable or is unavailable, show a clear message and allow removal from favourites.
+APP-05
+Keep app presentation compact and free of recommendations.
+Required
+No ads, promotions, autoplay previews or external content feeds are added.
+APP-06
+Provide optional recent-app shortcuts only where reliable platform signals exist.
+Optional
+Must not require intrusive usage monitoring or accessibility-service access solely for recents.
+
+5.6 Remote, focus and Spellbook
+ID
+Requirement
+Priority
+Acceptance criteria
+REM-01
+Every visible interactive control is reachable using D-pad navigation.
+Required
+No focus traps; focus order is predictable and tested on the physical remote.
+REM-02
+Focused elements have a distinct, elegant focus state.
+Required
+Focus remains visible at sofa distance without excessive glow or animation.
+REM-03
+Provide an on-screen Spellbook with configurable actions.
+Required
+Spellbook is usable without long-press or colour-button support.
+REM-04
+Provide default spell actions such as Lumos, Nox, Accio Apps, Accio Music, Expecto Patronum, Incendio, Alohomora and Reparo.
+Required
+Labels and action mappings are editable; each action performs a real function.
+REM-05
+Allow mapping supported remote keys/long-presses to user-selected actions.
+Conditional
+Only keys delivered to the app and not reserved by the OS/manufacturer can be mapped.
+REM-06
+Use short, restrained magical response effects.
+Required
+Effects never delay the action; reduced-motion and silent modes are supported.
+REM-07
+Provide a safe default Back behaviour.
+Required
+Back closes the topmost overlay first; at the root it returns to the configured clean/home state without exiting unexpectedly.
+REM-08
+Do not intercept system-reserved Home, Power or manufacturer-specific keys.
+Required
+System navigation remains available and reliable.
+
+5.7 Dashboard, notifications and reminders
+ID
+Requirement
+Priority
+Acceptance criteria
+DASH-01
+Display local date and time with configurable 12/24-hour format.
+Required
+Uses device locale/time zone unless user chooses otherwise.
+DASH-02
+Provide optional weather with manually selected location or a user-approved location source.
+Optional
+Shows last update time; gracefully uses cached data or hides the widget offline.
+DASH-03
+Allow clock, weather and music widgets to be independently positioned or hidden.
+Required
+Layout choices persist locally and remain readable at TV distance.
+DASH-04
+Provide local family reminders and occasion countdowns.
+Optional
+Reminders work offline and are controlled by the user.
+DASH-05
+Optionally show selected Android notifications.
+Conditional
+Requires explicit notification-listener access where supported; default is off and categories are allowlisted.
+DASH-06
+Keep notifications quiet and non-intrusive.
+Required
+No notification ticker, scrolling feed or full-screen interruption on the ambient screen.
+
+5.8 Routines and automation
+ID
+Requirement
+Priority
+Acceptance criteria
+AUT-01
+Create named routines combining scene, playlist, volume, widgets and app dock.
+Required
+A single routine activation applies all configured settings consistently.
+AUT-02
+Provide example routines: Morning, Afternoon Calm, Common Room Evening, Krishna Sandhya, Movie Night and Nox.
+Required
+All names, timing, artwork and actions are editable.
+AUT-03
+Support schedules and manual activation.
+Required
+Schedules can be disabled; manual overrides persist until the configured expiry/reset.
+AUT-04
+Never launch an external streaming app or start audio unexpectedly from a routine unless explicitly configured.
+Required
+Initial setup makes autoplay and audio behaviour clear and controllable.
+AUT-05
+Support an optional “hold this ambience” override.
+Optional
+A manual selection is not immediately overwritten by the next scheduled change.
+
+5.9 Settings, diagnostics and backup
+ID
+Requirement
+Priority
+Acceptance criteria
+SET-01
+Provide structured settings for appearance, family, gallery, sound, remote, routines, dashboard, display, privacy and diagnostics.
+Required
+Settings are grouped and remote-navigable.
+SET-02
+Provide a local export/import of app configuration.
+Optional
+Export is user-initiated; imported settings are validated before replacing active configuration.
+SET-03
+Provide basic diagnostics for app version, TV model, Android version, available storage and app errors.
+Required
+No sensitive photos, file contents or personal identifiers are uploaded.
+SET-04
+Provide clear cache controls for this app only.
+Required
+Never claim to clear another app’s private cache.
+SET-05
+Provide a recovery path to Android system settings and the original launcher.
+Required
+A user can recover if the custom launcher fails or is incompatible.
+
+6. Magical interaction and writing style
+6.1 Spell catalogue
+Spell label
+Proposed action
+Notes
+Lumos
+Reveal the Common Room dashboard or wake the main interface.
+Do not imply the app can power on a TV that is fully off.
+Nox
+Enter clean Art Mode and stop or mute ambience as configured.
+Must be reversible with the remote.
+Accio Apps
+Open the application gallery.
+Should land on favourites or last used category.
+Accio Music
+Open Music Room or compact player.
+Respect current playback state.
+Expecto Patronum
+Open Family Gallery / favourite memories.
+Family-specific naming can be changed.
+Incendio
+Activate fireplace scene and selected audio.
+Only if the user has configured the routine.
+Alohomora
+Open protected settings after PIN check.
+No PIN in visible logs.
+Reparo
+Refresh current scene data and recover the launcher UI.
+Must not force-stop other apps or wipe user data.
+Mischief Managed
+Dismiss overlays and return to the clean home state.
+Back action remains predictable.
+
+6.2 Interaction principles
+Magical effects are a response to an action, not a permanent layer of particles.
+The action happens immediately; animation is secondary and interruptible.
+Do not play a sound effect for every focus movement.
+Spell labels can be renamed or replaced by plain labels for accessibility.
+No gesture or remote sequence may be the only way to reach an essential function.
+6.3 Intellectual-property boundary
+The intended visual style is magical-school / dark-academia inspired. For a private family build, the owner may choose their own media assets. The application should use original artwork, self-created family graphics and appropriately licensed music by default. Do not bundle official Harry Potter film stills, logos, character likenesses, proprietary fonts or film soundtracks without permission. Do not present the application as official or affiliated with Warner Bros. or the franchise rights holders. If the app is ever distributed beyond the household, review all franchise references, spell names, artwork and branding before release.
+7. Screensaver, idle and display behaviour
+The launcher home screen and Android TV system Ambient Mode are separate platform experiences. The application may implement an Android DreamService for a custom screensaver, but the TV must expose the service in its screensaver selection flow. The product must not assume that every Google TV / Android TV manufacturer permits replacing the system ambient experience.
+Requirement
+Expected behaviour
+DreamService
+Register a custom DreamService using the platform-required manifest permission and service declaration.
+Availability
+Show setup instructions if the TV does not expose third-party screensaver selection; keep launcher Art Mode usable regardless.
+Idle start
+Use the system-configured idle/screensaver timing where available; do not hard-code a competing timer that fights the OS.
+Exit
+Any supported user interaction returns predictably to the prior app or Home according to Android/device behaviour.
+OLED safety
+Offer dark scenes, image rotation, low brightness artwork variants and movement; do not claim that these replace TV-level burn-in protections.
+Power management
+Respect the TV’s Energy Saver and display-off settings. The app cannot guarantee control over panel power or standby state.
+Audio
+Screensaver audio is separately configurable; default behaviour is silent unless the family enables it.
+
+8. Technical architecture
+8.1 Architecture approach
+Use a native Kotlin Android application with Jetpack Compose for the interface and a modular MVVM / repository architecture. Separate the launcher Activity from the media playback service and the optional screensaver service. Keep business rules and local data models independent of UI screens.
+Layer / module
+Responsibility
+Suggested technology
+Application shell
+Launcher entry points, navigation, lifecycle, TV configuration.
+Kotlin, AndroidX, Jetpack Compose
+Design system
+Palette, typography, focus states, spacing, animation tokens, reusable controls.
+Compose Material components adapted for TV; custom design tokens
+Ambience engine
+Scene definitions, transitions, scheduler and effects.
+Kotlin domain layer + Compose rendering
+Gallery engine
+Photo sources, album metadata, thumbnail cache and slideshow.
+Storage Access Framework, MediaStore where appropriate, Coil
+Music engine
+Player, queue, playlist, session and source adapters.
+AndroidX Media3 / ExoPlayer / MediaSessionService
+Launcher engine
+Visible app discovery, favourites, categories and app launch.
+PackageManager and explicit package visibility declarations
+Family engine
+Family identity, preferences, profiles and PIN-gated settings.
+Room + DataStore + Android Keystore-backed protection where applicable
+Dashboard providers
+Clock, weather, reminders and optional notification integration.
+Platform APIs + pluggable provider interfaces
+Screensaver
+Custom TV idle presentation.
+DreamService, subject to device support
+Scheduling
+Routine triggers and deferred refresh work.
+WorkManager for deferrable work; in-process scheduling only while app is active
+
+8.2 Proposed package structure
+Package area
+Package paths
+Purpose
+App shell
+app/
+Application entry points, launcher activities and navigation.
+Core
+core/design/, core/data/, core/platform/
+Design tokens, local persistence, repositories, permissions and Android adapters.
+Feature UI
+feature/home/, artmode/, spellbook/, apps/
+Common Room, Art Mode, Spellbook and application launcher.
+Family media
+feature/gallery/, music/, family/
+Albums, slideshows, Music Room, household identity and profiles.
+Settings
+feature/settings/
+Configuration, diagnostics, privacy and recovery.
+Engines
+engine/ambience/, engine/routines/
+Scene model, transitions, scheduler and routine execution.
+Services
+service/playback/, service/dream/
+MediaSessionService and optional DreamService.
+
+Each feature owns its UI and state; shared data repositories and platform adapters keep Android-specific behaviour out of the presentation layer.
+8.3 Local data model
+Entity
+Key fields / purpose
+FamilySettings
+Family name, crest reference, greeting, locale, time format, privacy preferences.
+FamilyMember
+ID, display name, avatar URI, optional role label, profile preference reference.
+Profile
+ID, type, theme, app favourites, music settings, widget visibility.
+Scene
+ID, name, artwork references, palette, typography, effects, suggested routine defaults.
+Artwork
+ID, URI, source type, aspect ratio, crop mode, album, favourite, metadata.
+Album
+ID, name, ordered artwork references, slideshow rules.
+Playlist
+ID, name, source type, track references, shuffle/repeat settings, autoplay preference.
+Track
+ID, URI or provider ID, title, artist, duration, artwork reference, source metadata.
+AppShortcut
+Package name, activity/launch reference where needed, label override, position, enabled.
+WidgetConfig
+Widget ID, visibility, position, size and display style.
+Routine
+ID, trigger, scene, playlist, volume, widgets, app dock, override expiry.
+SpellMapping
+Action ID, display label, supported key mapping, behaviour and animation setting.
+Reminder
+ID, title, date/time, recurrence, enabled state and presentation preference.
+
+8.4 Storage and access strategy
+Use Room for structured collections and relationships; use DataStore for small preferences.
+Use app-private storage for cached thumbnails and generated preview assets.
+Use Android’s user-driven file/document picker or media access APIs for photos and music. Persist URI permissions when the provider offers them.
+Do not request broad file-system access unless a specific, justified feature cannot be implemented using narrower Android APIs.
+A moved or deleted external file is a recoverable missing asset, not a fatal launcher error.
+Provide a user-initiated configuration export; do not silently copy family data to cloud storage.
+8.5 External providers
+Weather and online audio must use provider interfaces so a provider can be changed without rewriting the home screen. Store only the configuration necessary to connect. API keys or credentials must not be hard-coded in the application package when a provider requires secret credentials. A service that cannot be accessed through a documented, permitted interface is not an integration target.
+9. Non-functional requirements
+Area
+Requirement / quality bar
+Performance
+No blocking work on the UI thread. First meaningful home render should be fast on the reference TV; establish numeric budgets after measuring that device.
+Memory
+Decode images near display/thumbnail size, not all originals at full 4K into memory. Use bounded caches and release resources when screens are hidden.
+Idle behaviour
+No continuous polling, background animation or network refresh when the launcher is not visible unless active playback or a configured task requires it.
+Navigation
+All controls have D-pad focus; focus order and Back behaviour are consistent.
+Visual quality
+Sharp artwork at the TV’s native resolution; no stretched photos, clipping, low-resolution icons or illegible small text.
+Reliability
+Recover from process death, missing media, network loss, provider errors and permission revocation.
+Offline
+Home, family identity, saved scenes, local gallery, local music and settings remain usable without internet, subject to valid local file access.
+Privacy
+No advertising, analytics, tracking SDKs, forced account, or automatic photo upload.
+Accessibility
+High contrast, scalable UI sizes, readable type, focus visibility, reduced motion and optional plain-language labels.
+Compatibility
+Device-specific features are capability-detected; unsupported functions are hidden or explained rather than failing silently.
+
+9.1 Performance measurement plan
+Do not lock arbitrary memory or startup numbers before the actual reference TV is known. Record a baseline on the target device, then set measurable budgets for cold start, warm return, first image display, D-pad response, memory footprint, idle CPU and network traffic. The build should be compared against its own baseline after each material change.
+10. Privacy, security and permissions
+No advertising ID, behavioural analytics, user profiling or third-party tracking.
+No account required for core operation.
+Photos and local audio remain on the TV unless the user explicitly selects a remote provider or sharing destination.
+Ask for file/photo access at the moment the user chooses a source; explain what will be accessed.
+Notification access is optional, off by default and limited to selected categories if implemented.
+Weather location should be manually selectable by default; precise location is not needed for a household weather widget.
+Protect PIN-gated settings using platform-supported secure storage; rate-limit repeated guesses and provide an owner recovery method.
+Do not log PINs, photo filenames, private message text, credentials or full media URIs.
+Provide a clear local reset and data deletion function.
+11. Platform constraints and product caveats
+Area
+Constraint
+Product response
+Default Home
+Use MAIN + LEANBACK_LAUNCHER for TV app discoverability and MAIN + HOME + DEFAULT for Home eligibility; device firmware and the user’s launcher selection flow determine whether it can become the default.
+Validate on the exact TV model and firmware. Keep a recovery path to the stock launcher.
+TV app discovery
+Android package visibility restricts which installed packages an app can query. Broad visibility is not automatically appropriate.
+Declare the smallest practical set of package queries; verify the required installed apps appear on the reference TV.
+Remote keys
+The app receives keys delivered to its Activity. Home, Power and some manufacturer keys may be reserved or handled outside the app.
+Map only keys actually delivered to the app; retain on-screen Spellbook access.
+Screensaver
+DreamService exists, but the TV manufacturer may not expose third-party dreams or may use its own ambient experience.
+Treat custom screensaver as a capability-dependent integration; never make it the only Art Mode.
+Background audio
+Media3 MediaSessionService supports playback outside the Activity, but the OS controls foreground-service lifecycle, audio focus and media notification behaviour.
+Use supported media APIs, respond to focus changes and show only required playback-related system UI.
+Foreground app detection
+A normal launcher cannot reliably inspect or control every other app’s activity.
+Use audio focus and explicit user actions; do not require Accessibility access merely to detect app changes.
+Power / HDMI
+The launcher cannot guarantee control of TV standby, panel power or HDMI input events across manufacturers.
+Respect OS/device behaviour; offer supported shortcuts only after validation.
+Third-party music
+Consumer streaming services may not expose APIs for arbitrary background playback or playlist access.
+Use documented and permitted integrations only; do not scrape or bypass DRM.
+Notification feed
+Reading all Android notifications requires special user-granted access and may vary by TV.
+Local reminders are the dependable default; system notification mirroring is optional and permission-gated.
+
+12. Acceptance criteria and end-to-end test plan
+12.1 Installation and recovery
+Install the signed APK on the reference TV without disrupting the stock launcher.
+Verify the app appears as a TV app and can be selected as Home where the device supports it.
+Verify that the stock launcher remains reachable if the custom launcher crashes or is unselected.
+Reboot the TV and verify Home behaviour against the device’s actual startup policy.
+12.2 Visual and interaction quality
+Inspect the interface at native output resolution and from normal sofa distance.
+Check all focus states, D-pad paths, long-press behaviour where supported, Back handling and overlay dismissal.
+Verify all copy fits; no text overlaps faces or important artwork details.
+Verify scene transitions are smooth, interruptible and visually consistent.
+Verify Art Mode has no accidental dashboard residue or promotional content.
+12.3 Media and lifecycle
+Play local music, navigate away, open another app, return Home and confirm the configured pause/resume behaviour.
+Trigger competing audio and verify focus loss is handled without overlapping audio.
+Test online audio failure, network loss, invalid track, unsupported format and provider timeout.
+Test missing/revoked image permissions, moved/deleted photos, large albums and mixed portrait/landscape assets.
+Test TV standby, screensaver start/stop, sleep timer and wake behaviour on the actual model.
+12.4 Privacy, offline and long-running tests
+Use the app with Wi-Fi disabled; core local functions remain available.
+Confirm no unexpected network requests or telemetry from the app.
+Check that photo and audio content is not uploaded.
+Run an extended idle test and a repeated app-switching test; check for memory growth, stale audio or unresponsive focus.
+Verify all user settings persist after process death and TV restart.
+12.5 Definition of done
+The product is considered ready for household use when the reference-TV installation and recovery path are proven; all core remote paths work; the Common Room, Art Mode, gallery, local music and app launch are reliable; optional features fail gracefully; there are no ads or tracking; privacy permissions are understandable; and no known visual clipping, focus traps, persistent background audio or severe resource leaks remain.
+13. Deployment and maintenance
+Build a signed release APK for personal installation. Keep signing credentials backed up securely.
+Install through ADB or another supported sideloading method. Document the exact TV-specific steps.
+Do not uninstall or disable the stock launcher as part of installation.
+Provide a first-run setup wizard for family name, local photo source, music source, default scene, clock/weather visibility and autoplay preference.
+Provide an export of user configuration before major upgrades.
+Maintain a known-good APK so the family can roll back if a new build causes a problem.
+Keep local logs bounded and user-clearable; do not transmit diagnostics automatically.
+14. Risks and open decisions
+Open decision / risk
+Why it matters
+Resolution required
+Exact TV brand, model and Android/Google TV version
+Determines default Home handling, DreamService availability, remote key events, memory and supported APIs.
+Record model, firmware/build number, Android version and available RAM.
+Remote model and key layout
+Determines which keys, long presses and colour buttons can be used.
+Photograph remote and test delivered KeyEvents; define fallback Spellbook access.
+Online music source
+Provider APIs, authentication, subscription rules and background playback differ.
+Choose one permitted source or start with direct licensed streams and local music.
+Photo source
+Local folders, USB, Google Photos and network shares have different access and sync models.
+Choose local file/folder access as baseline; add remote source only after provider selection.
+Screensaver integration
+Some TV systems expose third-party DreamService; others do not.
+Verify DreamService selection on the reference TV; keep in-launcher Art Mode independent.
+Family profile model
+Profiles may be useful but full authentication can clutter a simple household launcher.
+Use local profiles with optional PIN protection; avoid online identity.
+Weather provider and location
+A service may require a key, location or usage limits.
+Select a provider with a permitted personal-use plan; allow manual city entry.
+Franchise-inspired labels and assets
+Use of official Harry Potter assets, marks, spell names or soundtrack may create rights concerns if distributed.
+Use original/licensed assets; review before sharing or publishing beyond the household.
+
+15. Glossary
+Term
+Meaning in this PRD
+Common Room
+The family’s default launcher home experience.
+Art Mode
+Full-screen artwork or family-photo display with minimal overlays.
+Spellbook
+Remote-accessible overlay containing configurable actions.
+Scene
+A combination of visual artwork, palette, layout and optional ambient effects.
+Routine
+A named configuration that can change a scene, music, widgets and shortcuts together.
+DreamService
+Android service API used to implement a system-selectable screensaver/dream.
+MediaSessionService
+AndroidX Media3 service that hosts playback and a media session outside the launcher Activity.
+Local-first
+Core app data and functionality remain on the TV unless the user chooses an online service.
+
+16. Technical references
+The following Android documentation informs platform-specific requirements. Device firmware remains the final authority for actual launcher and screensaver behaviour.
+Android TV app setup and Leanback launcher activity
+Android TV D-pad navigation
+Android DreamService reference
+Android TV Ambient Mode
+Media3 background playback / MediaSessionService
+Media3 TV playback and D-pad
+Android package visibility
+Storage Access Framework
+Document owner: household project owner. Review status: working specification; device-specific capabilities remain open until tested on the selected television.
