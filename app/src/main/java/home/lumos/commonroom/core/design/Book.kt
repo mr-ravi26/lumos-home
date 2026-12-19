@@ -75,7 +75,7 @@ fun OpenBook(left: @Composable ColumnScope.() -> Unit, right: @Composable Column
 @Composable
 fun ColumnScope.BookPage(title: String, standardName: String?, text: String?) {
     Crest(Modifier.height(128.dp))
-    Text(scripted(title), style = TextStyle(fontFamily = Type.Script, fontSize = 36.sp, lineHeight = 44.sp, textAlign = TextAlign.Center), color = Palette.Chestnut)
+    Text(scripted(title), style = Type.title(36f, 44f).copy(textAlign = TextAlign.Center), color = Palette.Chestnut)
     if (standardName != null) Text(standardName, style = TextStyle(fontFamily = Type.Caps, fontSize = 19.sp, textAlign = TextAlign.Center), color = Palette.InkBrown)
     Flourish(Modifier.padding(vertical = 10.dp).width(180.dp), Palette.InkBrown)
     if (text != null) {

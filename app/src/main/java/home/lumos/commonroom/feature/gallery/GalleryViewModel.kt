@@ -35,10 +35,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 
-/** [fill] is false for upright and very wide photos, which are shown whole over a blurred copy of themselves. */
+/** [fill] is false for upright and very wide photos, which are shown whole over a soft wash of their own colours ([blurred]). */
 data class Shown(val picture: Picture, val image: Bitmap, val blurred: Bitmap, val fill: Boolean)
 
 data class WeatherNow(val place: String, val weather: Weather, val at: Long)
+
+/** What to show: a set of pictures, and for the family's own photos, one folder or null for a different one each time. */
+data class Pick(val source: PictureSource, val folder: String?)
 
 /** Why the chosen pictures are not on screen, if they are not. */
 enum class Trouble { NO_PERMISSION, NO_PHOTOS, OFFLINE }
@@ -82,10 +85,10 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
     fun change(edit: (FamilySettings) -> FamilySettings) { viewModelScope.launch { app.settings.update(edit) } }
     suspend fun findPlaces(name: String): List<Place>? = app.web.live(OpenMeteo.searchUrl(name), OpenMeteo::parsePlaces)
 
-    /** Runs only while the gallery is on screen: the caller cancels it when the gallery goes away. */
-    suspend fun play(only: PictureSource?, info: Boolean) = coroutineScope {
+    /** Runs only while the gallery is on screen: the caller cancels it when the gallery goes away. Without a [pick], shows the screensaver's choice. */
+    suspend fun play(pick: Pick?, info: Boolean) = coroutineScope {
         launch {
-            settings.map { (only ?: it.pictureSource) to it.photoFolder }.distinctUntilChanged().collectLatest { (source, folder) ->
+            settings.map { if (pick != null) pick.source to pick.folder else it.pictureSource to it.photoFolder }.distinctUntilChanged().collectLatest { (source, folder) ->
                 if (source == PictureSource.DEVICE) {
                     // Access is part of what is compared, so granting it clears the message even when there are no photos.
                     // A surprise is drawn once each time the gallery opens or the TV wakes up, and then kept.
@@ -203,7 +206,8 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
             .scale(if (picture.fit == Fit.FILL) Scale.FILL else Scale.FIT).allowHardware(false).build()
         val image = (loader.execute(request) as? SuccessResult)?.image?.toBitmap() ?: return null
         val ratio = image.width.toFloat() / image.height
-        val tiny = Bitmap.createScaledBitmap(image, 24, (24 / ratio).toInt().coerceIn(8, 64), true)
+        // Just the photo's colours, three across and two down: stretched over the screen they make a smooth wash with no shapes or faces in it.
+        val tiny = Bitmap.createScaledBitmap(Bitmap.createScaledBitmap(image, 48, 32, true), 3, 2, true)
         val fill = when (picture.fit) {
             Fit.FILL -> true
             Fit.AUTO -> ratio in 1.25f..2.4f

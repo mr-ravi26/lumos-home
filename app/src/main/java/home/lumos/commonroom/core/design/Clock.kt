@@ -1,7 +1,19 @@
 package home.lumos.commonroom.core.design
 
 import android.text.format.DateFormat
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.key
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -44,11 +56,36 @@ fun ClockText(
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.displayMedium,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    dateStyle: TextStyle = MaterialTheme.typography.titleMedium,
 ) {
     val is24 = use24Hour ?: DateFormat.is24HourFormat(LocalContext.current)
     val now = rememberNow()
     Column(modifier, horizontalAlignment = horizontalAlignment) {
-        Text(now.format(DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm a")), style = style, color = Palette.PaleGold)
-        if (showDate) Text(storybookDate(now.toLocalDate()), style = MaterialTheme.typography.titleMedium, color = Palette.Gold)
+        RollingText(now.format(DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm a")), style.copy(fontFamily = Type.Numbers))
+        if (showDate) Text(storybookDate(now.toLocalDate()), style = dateStyle, color = Palette.Gold)
+    }
+}
+
+/**
+ * Each character that changes drifts softly: the old one rises a little and fades, the new one rises from just below.
+ * Characters are matched from the right, so "12:59 PM" to "1:00 PM" moves only the digits that changed.
+ */
+@Composable
+private fun RollingText(text: String, style: TextStyle) {
+    Row {
+        text.forEachIndexed { i, c ->
+            key(text.length - i) {
+                AnimatedContent(
+                    c, label = "clock",
+                    transitionSpec = {
+                        val ease = FastOutSlowInEasing
+                        (slideInVertically(tween(900, delayMillis = 150, easing = ease)) { it / 3 } + fadeIn(tween(900, delayMillis = 150, easing = ease))) togetherWith
+                            (slideOutVertically(tween(900, easing = ease)) { -it / 3 } + fadeOut(tween(600, easing = ease))) using
+                            // No clipping and no width animation: the digits float, and the line never jolts.
+                            SizeTransform(clip = false) { _, _ -> snap() }
+                    },
+                ) { Text(it.toString(), style = style, color = Palette.PaleGold) }
+            }
+        }
     }
 }

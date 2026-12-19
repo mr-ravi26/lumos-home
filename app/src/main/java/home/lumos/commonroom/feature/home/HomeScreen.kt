@@ -57,9 +57,9 @@ enum class HouseRoom(val label: String, @DrawableRes val picture: Int) {
     GREAT_HALL("All Apps", R.drawable.tile_great_hall),
     OBSERVATORY("Gallery", R.drawable.tile_observatory),
     POTIONS("Music", R.drawable.tile_potions),
-    HERBOLOGY("Photos", R.drawable.tile_herbology),
     OWL_POST("Reminders", R.drawable.tile_owl_post),
     SPELLBOOK("Shortcuts", R.drawable.tile_spellbook),
+    GOODNIGHT("Goodnight", R.drawable.tile_goodnight),
 }
 
 @Composable
@@ -100,7 +100,8 @@ fun HomeScreen(
         }
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (playing != null) PlayerStrip(playing, music, buttons = true, Modifier.padding(bottom = 8.dp).onFocusChanged { onMusic = it.hasFocus })
-            Row(Modifier.padding(horizontal = 24.dp), Arrangement.spacedBy(10.dp)) {
+            // Narrower than the screen, so the frames sit lighter on the painting.
+            Row(Modifier.widthIn(max = 880.dp).padding(horizontal = 24.dp), Arrangement.spacedBy(14.dp)) {
                 HouseRoom.entries.forEachIndexed { i, room ->
                     RoomPicture(room, { onRoom(room) }, Modifier.weight(1f), if (i == 0) Modifier.focusRequester(first) else Modifier)
                 }

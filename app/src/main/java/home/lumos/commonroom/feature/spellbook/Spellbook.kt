@@ -20,11 +20,12 @@ private val about = mapOf(
     "nox" to "Pictures on the whole screen, with no clock and no music.",
     "apps" to "Every app on this TV, with TV Settings and HDMI.",
     "music" to "Your songs, radio and background sounds.",
-    "gallery" to "Your own photos, from a USB stick or this TV.",
+    "gallery" to "Your folders from the USB stick, and the Common Room's own pictures. Choose one to show now or to be the screensaver.",
     "fireplace" to "The Common Room by the fire.",
     "settings" to "The TV's own settings: Wi-Fi, sound, picture and apps.",
     "refresh" to "Starts the home screen afresh.",
     "dismiss" to "Closes this page.",
+    "goodnight" to "Puts out the light, then opens the TV's power menu to turn it off.",
 )
 
 /** The open book: the chosen shortcut is explained on the left page, the list is on the right. */

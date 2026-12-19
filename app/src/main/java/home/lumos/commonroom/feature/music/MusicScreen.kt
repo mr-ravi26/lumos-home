@@ -52,6 +52,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import home.lumos.commonroom.R
 import home.lumos.commonroom.core.design.Palette
+import home.lumos.commonroom.core.design.Type
 import home.lumos.commonroom.core.design.wandTarget
 import home.lumos.commonroom.core.net.Web
 import home.lumos.commonroom.engine.music.MusicKind
@@ -117,7 +118,7 @@ fun MusicScreen(player: MusicPlayer, web: Web) {
                 .background(Palette.Ink.copy(alpha = 0.82f), RoundedCornerShape(10.dp)).border(1.dp, Palette.Gold.copy(alpha = 0.6f), RoundedCornerShape(10.dp)).padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("Music", style = MaterialTheme.typography.headlineMedium.copy(fontSize = 32.sp, lineHeight = 40.sp), color = Palette.PaleGold)
+            Text("Music", style = MaterialTheme.typography.headlineMedium.merge(Type.title(32f, 40f)), color = Palette.PaleGold)
             if (title != null) Text(title, style = MaterialTheme.typography.titleMedium, color = Palette.Gold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             now?.let { PlayerStrip(it, player, buttons = true, Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), shuffle = true) }
             key(shelf) { Entries(entries, now?.uri?.toString(), Modifier.weight(1f)) }

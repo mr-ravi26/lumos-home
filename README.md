@@ -12,7 +12,7 @@ No account, no ads, no tracking.
 
 ## What it does
 
-- **Home:** six framed pictures, the time, and your family's name under the crest. The room changes with the time of day.
+- **Home:** six framed pictures, ending with Goodnight, the time, and your family's name under the crest. The room changes with the time of day.
 - **Gallery and screensaver:** your own photos from a USB stick or the TV, or nature and famous places from Wikimedia Commons, with the time and, if you like, the weather.
 - **Music:** your own songs, internet radio (mostly Hindi and devotional stations), and fireplace, rain, storm and forest sounds. Controls also appear on the home screen and the screensaver.
 - **Reminders:** once or repeating, shown with a soft chime, even over other apps. Add them with the remote, or from a phone by scanning a code on the TV.
@@ -60,7 +60,15 @@ There is no ready-made download yet, so you build it yourself. You need JDK 17, 
 5. Open **The Common Room** from the TV's apps.
 
 **The Home button:** on the TVs tested so far, it still opens Google's launcher, because Android gives that launcher priority.
+So that the TV still starts in the Common Room, the app opens itself when the TV has started, with a short opening of the crest and your family's name.
 To use the gallery as your screensaver, see [device notes](docs/device-notes.md#screensaver).
+
+**Goodnight:** the Goodnight shortcut puts out the light, then opens the TV's own power menu, where you turn the TV off. Android only lets an app open that menu through an accessibility service, so switch it on once in the TV's Settings, under Accessibility, as **Common Room Goodnight**. It reads nothing on the screen and can do nothing but open the power menu. (The app never turns the screen off itself: on a Xiaomi TV that left the TV unable to wake from the remote.) If your TV's settings leave Accessibility out, switch it on over adb:
+
+```sh
+adb shell settings put secure enabled_accessibility_services home.lumos.commonroom/home.lumos.commonroom.core.platform.SleepService
+adb shell settings put secure accessibility_enabled 1
+```
 
 ## Your own pictures
 
@@ -75,7 +83,7 @@ Gallery/
 └── Places/
 ```
 
-Each time the gallery or screensaver starts, it picks one album at random and shows only that one. You can also choose a folder in the gallery options.
+Open **Gallery** to see all your folders, next to the Common Room, Nature and Famous Places. Choose one to show it now, or to use it as the screensaver. With "All my folders", each time the screensaver starts it picks one album at random and shows only that one.
 A picture with a real name, such as `Castle Grounds.jpg`, shows that name. Otherwise the album's name is shown.
 
 [usb-stick/](usb-stick/) has a starter set, and [painting-prompts.md](docs/painting-prompts.md) has prompts for making oil paintings of India.
@@ -112,6 +120,8 @@ If it makes your living room nicer, you can buy me a coffee ☕
 ## Credits
 
 The artwork was generated with Google Gemini. Fonts, sounds and online services are listed in [CREDITS.md](docs/CREDITS.md).
+
+The family name and page titles are lettered in [Priestacy](https://www.1001fonts.com/priestacy-font.html) by Muhamad Yusron Billah of [Sronstudio](https://www.sronstudio.com). Many thanks. The font is not included in this repository: download it under its own licence and save it as `app/src/main/assets/fonts/family-name.otf` before building. Without it, the titles use Cinzel Decorative.
 
 This is an unofficial fan project. It is not made, endorsed or supported by J.K. Rowling, Warner Bros. or anyone else who owns rights in Harry Potter.
 

@@ -1,7 +1,7 @@
 package home.lumos.commonroom.app
 
-/** PHOTOS is the gallery showing only the family's photos; NOX is the gallery with pictures and nothing else. */
-enum class Surface { HOME, GALLERY, PHOTOS, NOX, APPS, INPUTS, MUSIC, OWL_POST }
+/** NOX is the gallery with pictures and nothing else. */
+enum class Surface { HOME, GALLERY, NOX, APPS, INPUTS, MUSIC, OWL_POST }
 
 /** What is on screen. The Spellbook is an overlay above any surface. */
 data class NavState(val surface: Surface = Surface.HOME, val spellbookOpen: Boolean = false) {

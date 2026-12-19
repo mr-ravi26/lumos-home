@@ -19,3 +19,6 @@ keystore.properties
 # private keys
 .env
 .env.*
+
+# the family's own font, often licensed for personal use only: kept on this computer
+/app/src/main/assets/fonts/family-name.*

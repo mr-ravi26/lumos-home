@@ -1,6 +1,8 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="320dp" android:height="180dp" android:viewportWidth="320" android:viewportHeight="180">
-    <path android:fillColor="#12152A" android:pathData="M0,0h320v180h-320z" />
-    <path android:fillColor="#4A1522" android:pathData="M0,140h320v40h-320z" />
-    <path android:fillColor="#EAD9B0" android:pathData="M148,84h24v56h-24z" />
-    <path android:fillColor="#D9A441" android:pathData="M160,34c13,17 13,36 0,44c-13,-8 -13,-27 0,-44z" />
-</vector>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The family crest, centred on the night-blue background. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><solid android:color="#12152A" /><size android:width="320dp" android:height="180dp" /></shape></item>
+    <item android:top="14dp" android:bottom="14dp" android:left="99dp" android:right="99dp">
+        <bitmap android:src="@drawable/crest" android:gravity="fill" android:filter="true" />
+    </item>
+</layer-list>

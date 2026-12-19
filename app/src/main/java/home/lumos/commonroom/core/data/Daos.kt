@@ -92,6 +92,8 @@ interface LauncherDao {
     @Query("SELECT * FROM spells ORDER BY position") fun spells(): Flow<List<SpellMapping>>
     @Upsert suspend fun saveSpell(spell: SpellMapping)
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun seedSpells(spells: List<SpellMapping>)
+    /** Renames a shortcut only if the family has not renamed it themselves. */
+    @Query("UPDATE spells SET plainLabel = :label WHERE actionId = :id AND plainLabel = :old") suspend fun renameSpell(id: String, old: String, label: String)
 }
 
 @Dao

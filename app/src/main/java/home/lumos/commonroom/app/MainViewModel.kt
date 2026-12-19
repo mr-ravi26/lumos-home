@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import home.lumos.commonroom.core.data.AppShortcut
 import home.lumos.commonroom.core.data.FamilySettings
+import home.lumos.commonroom.core.platform.Sleep
 import home.lumos.commonroom.core.data.Favourites
 import home.lumos.commonroom.core.data.Reminder
 import home.lumos.commonroom.core.data.Scene
@@ -40,6 +41,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val message: StateFlow<String?> = _message.asStateFlow()
 
     val music = app.music
+    val wokeAt = app.wokeAt
+
+    private val _goodnight = MutableStateFlow(false)
+    /** True while the Goodnight curtain falls. */
+    val goodnight: StateFlow<Boolean> = _goodnight.asStateFlow()
+    fun goodnight() { music.pause(); goHome(); _goodnight.value = true }
+    /** At the end of the curtain: the TV's own power menu, where the family chooses to turn it off. */
+    fun asleep() {
+        _goodnight.value = false
+        if (!Sleep.powerMenu()) say("The TV's power menu didn't open. Use the remote's power button.")
+    }
+    fun notAllowedYet() {
+        _goodnight.value = false
+        if (Sleep.ask(app)) say("Turn on \"Common Room Goodnight\" here, then choose Goodnight again.")
+        // Xiaomi's TVs leave the Accessibility page out.
+        else say("This TV's settings have no Accessibility page, so Goodnight has to be switched on from a computer. The README explains how.")
+    }
     val reminders = app.reminders
     val web = app.web
     val waiting = app.reminders.waiting.state(emptyList<Reminder>())
@@ -120,11 +138,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             "lumos", "dismiss" -> goHome()
             "nox" -> { music.pause(); open(Surface.NOX) }
             "music" -> open(Surface.MUSIC)
-            "gallery" -> open(Surface.PHOTOS)
+            "gallery" -> open(Surface.GALLERY)
             "apps" -> open(Surface.APPS)
             "settings" -> openTvSettings()
             "fireplace" -> { selectScene("common_room"); goHome() }
             "refresh" -> goHome()
+            "goodnight" -> goodnight()
         }
     }
 
@@ -132,6 +151,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         private const val WAND = 170L
 
         /** Only spells that already do something are offered (REM-04). */
-        val AVAILABLE = setOf("lumos", "nox", "apps", "music", "gallery", "fireplace", "settings", "refresh", "dismiss")
+        val AVAILABLE = setOf("lumos", "nox", "apps", "music", "gallery", "fireplace", "settings", "refresh", "dismiss", "goodnight")
     }
 }

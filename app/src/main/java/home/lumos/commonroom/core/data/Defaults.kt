@@ -28,11 +28,12 @@ object Defaults {
         "nox" to ("Nox" to "Pictures only"),
         "apps" to ("Accio Apps" to "All apps"),
         "music" to ("Accio Music" to "Music"),
-        "gallery" to ("Expecto Patronum" to "Photos"),
+        "gallery" to ("Expecto Patronum" to "Gallery"),
         "fireplace" to ("Incendio" to "Fireplace scene"),
         "settings" to ("Alohomora" to "Settings"),
         "refresh" to ("Reparo" to "Refresh screen"),
         "dismiss" to ("Mischief Managed" to "Close all"),
+        "goodnight" to ("Goodnight" to "Goodnight"),
     ).mapIndexed { i, (id, labels) -> SpellMapping(id, labels.first, labels.second, position = i) }
 
     /** Schedules start disabled, so nothing changes by itself until someone turns it on. */

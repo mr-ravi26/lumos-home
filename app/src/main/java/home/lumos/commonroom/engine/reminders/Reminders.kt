@@ -104,10 +104,16 @@ class Reminders(private val context: Context, private val dao: RoutineDao, priva
     }
 }
 
-/** For start-up and clock changes it is enough that the app process starts or looks again; only [RING] brings a letter. */
+/** For start-up and clock changes it is enough that the app process starts or looks again; only [RING] brings a letter. Start-up also opens the Common Room. */
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as CommonRoomApp
+        // Google's launcher outranks this one as the TV's home, so when the TV has started the Common Room opens itself, with its opening.
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
+            (context.packageManager.getLeanbackLaunchIntentForPackage(context.packageName) ?: context.packageManager.getLaunchIntentForPackage(context.packageName))?.let {
+                try { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: RuntimeException) { }
+            }
+        }
         val hold = goAsync()
         app.scope.launch {
             try {

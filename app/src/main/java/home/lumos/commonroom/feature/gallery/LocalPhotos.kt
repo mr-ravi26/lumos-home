@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
+import home.lumos.commonroom.core.platform.usbFiles
 import home.lumos.commonroom.core.platform.watchMedia
 import kotlinx.coroutines.flow.Flow
 import kotlin.random.Random
@@ -20,7 +21,7 @@ data class PhotoFolder(val id: String, val group: String, val photos: List<Pictu
     val groupName get() = group.substringAfterLast('/')
 }
 
-/** Photos on the TV and on any USB drive, from Android's own media index. They are read in place and never leave the TV. */
+/** Photos on the TV, from Android's own media index, and in the Gallery folder of any USB drive. They are read in place and never leave the TV. */
 class LocalPhotos(private val context: Context) {
     fun allowed() = context.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED
 
@@ -30,7 +31,7 @@ class LocalPhotos(private val context: Context) {
     @Suppress("DEPRECATION") // The file path is the only way to learn the folders on Android 9. It is only read, never opened.
     private fun read(): List<PhotoFolder> {
         if (!allowed()) return emptyList()
-        val photos = mutableListOf<Pair<String, Uri>>()
+        val photos = mutableListOf<Pair<String, Any>>()
         try {
             context.contentResolver.query(
                 collection, arrayOf(MediaStore.Images.Media._ID, MediaStore.Images.Media.DATA), null, null, "${MediaStore.Images.Media.DATE_ADDED} DESC",
@@ -38,10 +39,15 @@ class LocalPhotos(private val context: Context) {
         } catch (_: RuntimeException) {
             return emptyList() // Permission revoked or the drive pulled out while reading.
         }
-        return arrange(photos)
+        val known = photos.mapTo(HashSet()) { it.first }
+        val fromUsb = try {
+            usbFiles(PICTURES, listOf("Gallery", "Pictures/Gallery")).filter { it.path !in known }.map { it.path to (it as Any) }
+        } catch (_: SecurityException) { emptyList() }
+        return arrange(photos + fromUsb)
     }
 
     companion object {
+        private val PICTURES = setOf("jpg", "jpeg", "png", "webp", "heic", "heif", "gif", "bmp")
         val PERMISSION = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE
         private val collection = if (Build.VERSION.SDK_INT >= 29) MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL) else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
     }

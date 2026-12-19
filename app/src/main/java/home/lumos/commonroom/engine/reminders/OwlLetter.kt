@@ -34,6 +34,7 @@ import androidx.tv.material3.Text
 import home.lumos.commonroom.R
 import home.lumos.commonroom.core.data.Reminder
 import home.lumos.commonroom.core.design.Palette
+import home.lumos.commonroom.core.design.Type
 import home.lumos.commonroom.core.design.WordPlaque
 import java.time.Instant
 import java.time.LocalDate
@@ -57,7 +58,7 @@ fun OwlLetter(reminder: Reminder, more: Int, onDone: () -> Unit, onLater: () -> 
     ) {
         Image(painterResource(R.drawable.tile_owl_post), null, Modifier.size(150.dp, 100.dp).clip(RoundedCornerShape(6.dp)), contentScale = ContentScale.Crop)
         Column(Modifier.width(380.dp)) {
-            Text("Reminder", style = MaterialTheme.typography.headlineMedium.copy(fontSize = 16.sp, lineHeight = 23.sp), color = Palette.Gold)
+            Text("Reminder", style = MaterialTheme.typography.headlineMedium.merge(Type.title(18f, 24f)), color = Palette.Gold)
             Text(reminder.title, style = MaterialTheme.typography.displayMedium.copy(fontSize = 24.sp, lineHeight = 31.sp), color = Palette.Parchment, maxLines = 3, overflow = TextOverflow.Ellipsis)
             Text(
                 whenText(reminder.dueAt) + if (more > 0) ".  $more more waiting" else "",

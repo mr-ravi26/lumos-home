@@ -1,6 +1,12 @@
 package home.lumos.commonroom.app
 
 import android.content.Intent
+import android.os.SystemClock
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import home.lumos.commonroom.core.platform.Sleep
+import home.lumos.commonroom.feature.home.Goodnight
+import home.lumos.commonroom.feature.home.WakeUp
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
@@ -104,7 +110,7 @@ private fun Root(model: MainViewModel) {
     BackHandler { model.back() }
     val wand = LocalWand.current
     Box(Modifier.fillMaxSize().background(Palette.Ink).castOnOk(wand, !settings.reducedMotion)) {
-        val pictures = nav.surface in setOf(Surface.GALLERY, Surface.PHOTOS, Surface.NOX)
+        val pictures = nav.surface in setOf(Surface.GALLERY, Surface.NOX)
         // The gallery covers the whole screen, so the room behind it rests.
         if (!pictures) SceneBackdrop(scenes.firstOrNull { it.id == settings.activeSceneId } ?: scenes.firstOrNull(), settings.reducedMotion)
         // Recomposing on overlay close gives focus back to the screen underneath.
@@ -114,13 +120,13 @@ private fun Root(model: MainViewModel) {
                     when (room) {
                         HouseRoom.GREAT_HALL -> model.open(Surface.APPS)
                         HouseRoom.OBSERVATORY -> model.open(Surface.GALLERY)
-                        HouseRoom.HERBOLOGY -> model.open(Surface.PHOTOS)
                         HouseRoom.SPELLBOOK -> model.toggleSpellbook()
                         HouseRoom.POTIONS -> model.open(Surface.MUSIC)
                         HouseRoom.OWL_POST -> model.open(Surface.OWL_POST)
+                        HouseRoom.GOODNIGHT -> model.goodnight()
                     }
                 }
-                Surface.GALLERY, Surface.PHOTOS, Surface.NOX -> GalleryScreen(nav.surface, settings)
+                Surface.GALLERY, Surface.NOX -> GalleryScreen(nav.surface, settings)
                 Surface.MUSIC -> MusicScreen(model.music, model.web)
                 Surface.OWL_POST -> OwlPostScreen(model.reminders, model::say)
                 Surface.INPUTS -> InputsScreen(remember { model.tvInputs() }, model::openInput, model::openTvSettings)
@@ -131,6 +137,18 @@ private fun Root(model: MainViewModel) {
             Spellbook(spells.filter { it.enabled && it.actionId in MainViewModel.AVAILABLE }, model::cast)
         }
         WandLight(wand, nav)
+
+        // The opening, each time the TV is turned on or woken, if the home page is what it wakes to. A cold start can take this TV 20 seconds and more.
+        val woke by model.wokeAt.collectAsStateWithLifecycle()
+        var opening by remember(woke) { mutableStateOf(!settings.reducedMotion && SystemClock.elapsedRealtime() - woke < 60_000) }
+        if (opening && nav.surface == Surface.HOME && !nav.spellbookOpen) WakeUp(settings) { opening = false }
+
+        // Goodnight lets the curtain fall, then turns the TV off. Until it is switched on in the TV's accessibility settings, it opens them instead.
+        val night by model.goodnight.collectAsStateWithLifecycle()
+        if (night) {
+            if (Sleep.allowed()) Goodnight(settings) { model.asleep() }
+            else LaunchedEffect(Unit) { model.notAllowedYet() }
+        }
         waiting.firstOrNull()?.let { letter -> Letter(letter, waiting.size - 1, model.reminders) }
         message?.let {
             LaunchedEffect(it) { delay(5_000); model.clearMessage() }

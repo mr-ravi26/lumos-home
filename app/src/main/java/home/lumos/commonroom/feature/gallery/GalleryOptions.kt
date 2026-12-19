@@ -39,12 +39,6 @@ import kotlinx.coroutines.launch
 
 private data class Choice<T>(val value: T, val name: String, val about: String)
 
-private val sources = listOf(
-    Choice(PictureSource.DEVICE, "My Folders", "The folders on your USB stick, inside the one called Gallery. They never leave the TV."),
-    Choice(PictureSource.NATURE, "Nature", "Mountains, lakes and waterfalls around the world. Award-winning HD photographs."),
-    Choice(PictureSource.PLACES, "Famous Places", "Castles, palaces and cities around the world. Award-winning HD photographs."),
-    Choice(PictureSource.DEFAULT, "Common Room", "The room behind the home page, by day, evening and night. Needs no USB stick and no internet."),
-)
 private val clocks = listOf(
     Choice(OverlayLevel.ON, "Time and date", "The time, with the date underneath."),
     Choice(OverlayLevel.MINIMAL, "Time only", "Just the time."),
@@ -60,26 +54,13 @@ private val towns = listOf(
 
 private fun <T> List<Choice<T>>.of(value: T) = first { it.value == value }
 private fun <T> List<T>.after(value: T) = this[(indexOf(value) + 1) % size]
-private enum class Line { SOURCE, FOLDER, ALLOW, CHANGE, CLOCK, TOWN, CAPTIONS, ZOOM }
+private enum class Line { CHANGE, CLOCK, TOWN, CAPTIONS, ZOOM }
 
-/** OK steps through the choices on each line; the left page explains the one that is set. */
+/** How the pictures are shown, in the gallery and on the screensaver. Which pictures is chosen on the gallery's list. OK steps through the choices on each line. */
 @Composable
-fun GalleryOptions(settings: FamilySettings, only: PictureSource?, model: GalleryViewModel, onAllowPhotos: () -> Unit) {
-    val folders by model.folders.collectAsStateWithLifecycle()
-    var line by remember { mutableStateOf(if (only == null) Line.SOURCE else Line.CHANGE) }
+fun GalleryOptions(settings: FamilySettings, model: GalleryViewModel) {
+    var line by remember { mutableStateOf(Line.CHANGE) }
     var choosingTown by remember { mutableStateOf(false) }
-    val source = only ?: settings.pictureSource
-    val chosen = settings.photoFolder?.takeIf { id -> folders.any { it.id == id || it.group == id } }
-    val folderName = chosen?.substringAfterLast('/') ?: "Surprise me"
-    var choosingFolder by remember { mutableStateOf(false) }
-
-    if (choosingFolder) {
-        FolderPages(folders, chosen, { choosingFolder = false }) { id ->
-            model.change { it.copy(photoFolder = id) }
-            choosingFolder = false
-        }
-        return
-    }
 
     if (choosingTown) {
         BackHandler { choosingTown = false }
@@ -98,13 +79,6 @@ fun GalleryOptions(settings: FamilySettings, only: PictureSource?, model: Galler
     OpenBook(
         left = {
             val (title, about) = when (line) {
-                Line.SOURCE -> sources.of(settings.pictureSource).let { it.name to it.about }
-                Line.FOLDER -> folderName to when {
-                    chosen == null -> "A different folder each time the gallery opens or the TV wakes up."
-                    folders.count { it.group == chosen } > 1 -> "A different folder inside it each time the gallery opens or the TV wakes up."
-                    else -> "Always this folder."
-                }
-                Line.ALLOW -> "Our photos" to "The TV will ask whether this app may see your photos. If it no longer asks, allow it in the TV's Settings, under Apps."
                 Line.CHANGE -> "Change every" to "How long each picture stays. Left and right change it at any time."
                 Line.CLOCK -> "The Clock" to clocks.of(settings.galleryClock).about
                 Line.TOWN -> "The Weather" to "The temperature and the sky over your town, from Open-Meteo. Refreshed every ten minutes."
@@ -114,7 +88,7 @@ fun GalleryOptions(settings: FamilySettings, only: PictureSource?, model: Galler
             BookPage(title, null, about)
         },
         right = {
-            BookHeading("Gallery Options")
+            BookHeading("Clock, weather and more")
             val first = remember { FocusRequester() }
             // Coming back from the town list lands on the Weather line again.
             val start = remember { line }
@@ -123,22 +97,9 @@ fun GalleryOptions(settings: FamilySettings, only: PictureSource?, model: Galler
             fun Option(id: Line, label: String, value: String, onClick: () -> Unit) =
                 BookLine(label, value, onClick, if (id == start) Modifier.focusRequester(first) else Modifier, onFocus = { line = id })
 
-            if (only == null) {
-                Option(Line.SOURCE, "Gallery", sources.of(settings.pictureSource).name) {
-                    val next = sources.map { it.value }.after(settings.pictureSource)
-                    model.change { it.copy(pictureSource = next) }
-                }
-            }
             Option(Line.CHANGE, "Change every", if (settings.slideMinutes == 1) "1 minute" else "${settings.slideMinutes} minutes") {
                 val next = minutes.after(settings.slideMinutes)
                 model.change { it.copy(slideMinutes = next) }
-            }
-            if (source == PictureSource.DEVICE) {
-                if (!model.photosAllowed() && folders.isEmpty()) {
-                    Option(Line.ALLOW, "Allow photos", "Ask the TV", onClick = onAllowPhotos)
-                } else if (folders.size > 1) {
-                    Option(Line.FOLDER, "Folder", folderName) { choosingFolder = true }
-                }
             }
             Option(Line.CLOCK, "Clock", clocks.of(settings.galleryClock).name) {
                 val next = clocks.map { it.value }.after(settings.galleryClock)
@@ -150,46 +111,6 @@ fun GalleryOptions(settings: FamilySettings, only: PictureSource?, model: Galler
         },
     )
 }
-
-/** First the folders inside "Gallery", then, for one that holds several albums, the albums. [onChoose] gets null for a surprise from everywhere. */
-@Composable
-private fun FolderPages(folders: List<PhotoFolder>, chosen: String?, onClose: () -> Unit, onChoose: (String?) -> Unit) {
-    var inside by remember { mutableStateOf<String?>(null) }
-    BackHandler { if (inside != null) inside = null else onClose() }
-    val group = inside
-    val lines: List<Triple<String?, String, String>> = if (group == null) {
-        listOf(Triple(null, "Surprise me", "")) + folders.groupBy { it.group }.map { (id, albums) ->
-            Triple(id, albums[0].groupName, if (albums.size > 1) "${albums.size} folders" else pictures(albums[0].photos.size))
-        }
-    } else {
-        listOf(Triple(group, "Surprise me", "")) + folders.filter { it.group == group }.map { Triple(it.id, if (it.id == group) "Other pictures" else it.name, pictures(it.photos.size)) }
-    }
-    OpenBook(
-        left = {
-            BookPage(
-                group?.substringAfterLast('/') ?: "Folders", null,
-                if (group == null) "Choose a folder, or be surprised by a different one each time." else "Choose one, or be surprised by a different one from here each time.",
-            )
-        },
-        right = {
-            BookHeading(if (group == null) "Your Folders" else "Inside ${group.substringAfterLast('/')}")
-            key(group) {
-                val first = remember { FocusRequester() }
-                LaunchedEffect(Unit) { first.requestFocus() }
-                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-                    lines.forEachIndexed { i, (id, name, note) ->
-                        val opens = group == null && folders.count { it.group == id } > 1
-                        // "Surprise me" inside a folder and "Other pictures" share the folder's path, so only the first of them is marked.
-                        val marked = id == chosen && !opens && (i == 0 || lines[0].first != id)
-                        BookLine(name, if (marked) "Chosen" else note.ifBlank { null }, { if (opens) inside = id else onChoose(id) }, if (i == 0) Modifier.focusRequester(first) else Modifier)
-                    }
-                }
-            }
-        },
-    )
-}
-
-private fun pictures(n: Int) = if (n == 1) "1 picture" else "$n pictures"
 
 @Composable
 private fun ColumnScope.TownList(current: Place?, model: GalleryViewModel, onChoose: (Place?) -> Unit) {

@@ -2,6 +2,12 @@ package home.lumos.commonroom.feature.gallery
 
 import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
+import home.lumos.commonroom.core.design.Flourish
+import home.lumos.commonroom.core.design.Type
+import home.lumos.commonroom.core.design.Crest
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
@@ -62,7 +68,6 @@ import home.lumos.commonroom.core.data.OverlayLevel
 import home.lumos.commonroom.core.data.PictureSource
 import home.lumos.commonroom.core.design.ClockText
 import home.lumos.commonroom.core.design.Palette
-import home.lumos.commonroom.core.design.rememberNow
 import home.lumos.commonroom.core.design.scripted
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -72,19 +77,37 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.random.Random
 
-/** Pictures fill the screen straight away. Left/right changes the picture, OK opens the options, Back returns home. */
+/**
+ * The gallery opens on the list of everything it can show; Nox goes straight to the screensaver's pictures with nothing written on them.
+ * In a slideshow, left/right changes the picture, OK opens the options and Back returns to the list.
+ */
 @Composable
 fun GalleryScreen(surface: Surface, settings: FamilySettings, model: GalleryViewModel = viewModel()) {
-    val quiet = surface == Surface.NOX
-    val only = PictureSource.DEVICE.takeIf { surface == Surface.PHOTOS }
-    val source = only ?: settings.pictureSource
+    if (surface == Surface.NOX) return Slideshow(null, quiet = true, settings, model)
+    var pick by remember { mutableStateOf<Pick?>(null) }
+    var options by remember { mutableStateOf(false) }
+    val askForPhotos = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { model.photoAccessChanged() }
+    LifecycleResumeEffect(Unit) { model.photoAccessChanged(); onPauseOrDispose { } }
+    // Asked once, on the way in, since the family's own folders are the first thing on the list.
+    LaunchedEffect(Unit) { if (!model.photosAllowed()) askForPhotos.launch(LocalPhotos.PERMISSION) }
+    val p = pick
+    when {
+        p != null -> { BackHandler { pick = null }; Slideshow(p, quiet = false, settings, model) }
+        options -> { BackHandler { options = false }; Box(Modifier.fillMaxSize().background(Color.Black)) { GalleryOptions(settings, model) } }
+        else -> GalleryPicker(settings, model, { pick = it }, { askForPhotos.launch(LocalPhotos.PERMISSION) }) { options = true }
+    }
+}
+
+@Composable
+private fun Slideshow(pick: Pick?, quiet: Boolean, settings: FamilySettings, model: GalleryViewModel) {
+    val source = pick?.source ?: settings.pictureSource
     val shown by model.shown.collectAsStateWithLifecycle()
     val trouble by model.trouble.collectAsStateWithLifecycle()
     var options by remember { mutableStateOf(false) }
     val owner = LocalLifecycleOwner.current
     val view = LocalView.current
 
-    LaunchedEffect(surface) { owner.repeatOnLifecycle(Lifecycle.State.STARTED) { model.play(only, info = !quiet) } }
+    LaunchedEffect(pick) { owner.repeatOnLifecycle(Lifecycle.State.STARTED) { model.play(pick, info = !quiet) } }
     // A picture frame that falls asleep is no use, so the TV's own screensaver waits.
     DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
 
@@ -101,7 +124,7 @@ fun GalleryScreen(surface: Surface, settings: FamilySettings, model: GalleryView
         PictureWall(shown, settings.reducedMotion, settings.softZoom && !settings.reducedMotion && !options)
         if (options) {
             BackHandler { options = false }
-            GalleryOptions(settings, only, model) { askForPhotos.launch(LocalPhotos.PERMISSION) }
+            GalleryOptions(settings, model)
         } else {
             val focus = remember { FocusRequester() }
             LaunchedEffect(Unit) { focus.requestFocus() }
@@ -125,7 +148,7 @@ fun GalleryScreen(surface: Surface, settings: FamilySettings, model: GalleryView
 fun GalleryPictures(settings: FamilySettings, model: GalleryViewModel, card: (@Composable (Modifier) -> Unit)?) {
     val shown by model.shown.collectAsStateWithLifecycle()
     PictureWall(shown, settings.reducedMotion, settings.softZoom && !settings.reducedMotion)
-    Information(settings, shown, null, model, hint = false, card)
+    Information(settings, shown, null, model, hint = false, card, header = true)
 }
 
 @Composable
@@ -143,7 +166,7 @@ private fun PictureWall(shown: Shown?, still: Boolean, zoom: Boolean) {
         Box(Modifier.fillMaxSize()) {
             if (!s.fill) {
                 Image(blurred, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, filterQuality = FilterQuality.High)
-                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)))
             }
             Image(
                 image, s.picture.title.ifBlank { null },
@@ -174,9 +197,8 @@ private suspend fun softly(step: (Float) -> Unit) {
 private const val ZOOM_SECONDS = 45f
 
 @Composable
-private fun Information(settings: FamilySettings, shown: Shown?, trouble: Trouble?, model: GalleryViewModel, hint: Boolean = true, card: (@Composable (Modifier) -> Unit)? = null) {
+private fun Information(settings: FamilySettings, shown: Shown?, trouble: Trouble?, model: GalleryViewModel, hint: Boolean = true, card: (@Composable (Modifier) -> Unit)? = null, header: Boolean = false) {
     val weather by model.weather.collectAsStateWithLifecycle()
-    val now = rememberNow()
     val is24 = settings.use24Hour ?: DateFormat.is24HourFormat(LocalContext.current)
     val clock = DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm a")
     val type = MaterialTheme.typography
@@ -187,33 +209,52 @@ private fun Information(settings: FamilySettings, shown: Shown?, trouble: Troubl
     Box(
         Modifier.fillMaxSize().background(
             Brush.verticalGradient(
-                0f to Color.Black.copy(alpha = 0.65f), 0.2f to Color.Transparent,
+                0f to Color.Black.copy(alpha = 0.65f), (if (header) 0.24f else 0.2f) to Color.Transparent,
                 0.72f to Color.Transparent, 1f to Color.Black.copy(alpha = if (bare) 0f else 0.7f),
             ),
         ),
     ) {
-        // Everything written on the picture moves a little each minute, to be kind to OLED screens.
-        val m = now.minute
-        Box(Modifier.fillMaxSize().padding(horizontal = 42.dp, vertical = 26.dp).offset((m % 5 * 4 - 8).dp, (m / 5 % 4 * 3 - 4).dp)) {
-            Text(
+        // Nothing written on the picture moves when the minute changes: it looked like a glitch, and the TVs this is for are LCD, which do not burn in.
+        Box(Modifier.fillMaxSize().padding(horizontal = 42.dp, vertical = 26.dp)) {
+            if (header) {
+                // The home page's crest, name, welcome line and flourish, about half the size and close to the top, so the photo stays clear.
+                Column(Modifier.align(Alignment.TopCenter).offset(y = (-16).dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Crest(Modifier.height(72.dp))
+                    Text(
+                        scripted(settings.familyName.ifBlank { Defaults.FAMILY_NAME }), Modifier.offset(y = (-2).dp),
+                        style = type.displayLarge.merge(Type.title(28f, 34f)), color = Palette.PaleGold, textAlign = TextAlign.Center, maxLines = 1,
+                    )
+                    Text(
+                        settings.welcomeLine.ifBlank { Defaults.HOUSE_NAME }, Modifier.offset(y = (-4).dp),
+                        style = type.bodyLarge.copy(fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 3.sp), color = Palette.PaleGold,
+                    )
+                    Flourish(Modifier.width(80.dp).offset(y = (-2).dp))
+                }
+            } else Text(
                 scripted(settings.familyName.ifBlank { Defaults.FAMILY_NAME }), Modifier.align(Alignment.TopCenter).offset(y = (-14).dp),
-                style = type.headlineMedium.copy(fontSize = 26.sp, lineHeight = 34.sp), color = Palette.PaleGold, maxLines = 1,
+                style = type.headlineMedium.merge(Type.title(34f, 42f)), color = Palette.PaleGold, maxLines = 1,
             )
             trouble?.let { Text(explain(it), Modifier.align(Alignment.TopStart).widthIn(max = 320.dp), style = type.titleMedium, color = Palette.PaleGold) }
             if (hint) Hint(Modifier.align(Alignment.TopStart), trouble == null)
 
             // As high as on the home page, where the pictures stand below it.
-            card?.invoke(Modifier.align(Alignment.BottomCenter).padding(bottom = 116.dp))
+            // On the screensaver there are no pictures to stand above, so it sits on the bottom line with the clock.
+            card?.invoke(Modifier.align(Alignment.BottomCenter).padding(bottom = if (header) 4.dp else 116.dp))
 
             // Time and weather share one left edge; the picture's name sits on the same bottom line, across the screen.
-            Column(Modifier.align(Alignment.BottomStart).widthIn(max = 440.dp)) {
+            Column(Modifier.align(Alignment.BottomStart).widthIn(max = 480.dp)) {
                 if (settings.galleryClock != OverlayLevel.OFF) {
-                    ClockText(settings.use24Hour, showDate = settings.galleryClock == OverlayLevel.ON, style = type.displayMedium.copy(fontSize = 30.sp, lineHeight = 38.sp))
+                    ClockText(
+                        settings.use24Hour, showDate = settings.galleryClock == OverlayLevel.ON,
+                        // Big, to be read from across the room.
+                        style = type.displayMedium.copy(fontSize = 64.sp, lineHeight = 72.sp),
+                        dateStyle = type.titleMedium.copy(fontSize = 22.sp, lineHeight = 28.sp),
+                    )
                 }
                 weather?.let { w ->
                     Text(
                         listOf("${w.weather.now}°", w.place, w.weather.sky).filter { it.isNotBlank() }.joinToString("  "),
-                        style = type.titleMedium, color = Palette.Parchment, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        style = type.titleMedium.copy(fontSize = 22.sp, lineHeight = 28.sp), color = Palette.Parchment, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     if (System.currentTimeMillis() - w.at > 2 * 3_600_000L) {
                         Text("Last updated ${Instant.ofEpochMilli(w.at).atZone(ZoneId.systemDefault()).format(clock)}", style = small, color = Palette.Gold)
@@ -223,8 +264,8 @@ private fun Information(settings: FamilySettings, shown: Shown?, trouble: Troubl
             if (named) {
                 val p = shown!!.picture
                 Column(Modifier.align(Alignment.BottomEnd).widthIn(max = 380.dp), horizontalAlignment = Alignment.End) {
-                    if (p.title.isNotBlank()) Text(p.title, style = small.copy(fontSize = 16.sp, lineHeight = 21.sp, fontStyle = FontStyle.Italic), color = Palette.Parchment, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (p.credit.isNotBlank()) Text(p.credit, style = small.copy(fontSize = 11.sp, lineHeight = 15.sp), color = Palette.Parchment.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (p.title.isNotBlank()) Text(p.title, style = small.copy(fontSize = 21.sp, lineHeight = 27.sp, fontStyle = FontStyle.Italic), color = Palette.Parchment, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (p.credit.isNotBlank()) Text(p.credit, style = small.copy(fontSize = 14.sp, lineHeight = 19.sp), color = Palette.Parchment.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

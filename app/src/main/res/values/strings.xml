@@ -1,4 +1,6 @@
 <resources>
     <string name="app_name">The Common Room</string>
     <string name="screensaver_name">The Common Room gallery</string>
+    <string name="goodnight_service_name">Common Room Goodnight</string>
+    <string name="goodnight_service_about">Lets the Goodnight shortcut open the TV\'s power menu. It reads nothing on the screen and does nothing else.</string>
 </resources>
